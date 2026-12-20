@@ -19,9 +19,9 @@ android {
 
     defaultConfig {
         applicationId = "app.sabre.wzsabre"
-        // minSdk 24: LcsSource uses Map.computeIfAbsent (API 24). Nothing runs
-        // Highway Radar on Android 6.0 (API 23), so this drops no real users.
-        minSdk = 24
+        // minSdk 21 (Android 5.0 / Lollipop): all API 23/24+ calls are replaced
+        // or runtime-guarded so the app runs on 32-bit ARMv7 API 21 devices.
+        minSdk = 21
         targetSdk = 35
         versionCode = 30
         versionName = "1.11.1"

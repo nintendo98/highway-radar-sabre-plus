@@ -22,8 +22,6 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import java.util.function.Consumer;
-
 /**
  * Settings screen for the CHP alert feed.
  *
@@ -194,8 +192,12 @@ public class MainActivity extends Activity {
         addWazeToggle(c, "Road closures",    config.wazeClosures, v -> config.wazeClosures = v);
     }
 
+    private interface BooleanToggle {
+        void set(boolean value);
+    }
+
     private void addWazeToggle(LinearLayout container, String label, boolean checked,
-                               Consumer<Boolean> setter) {
+                               BooleanToggle setter) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -207,7 +209,7 @@ public class MainActivity extends Activity {
         row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         Switch sw = new Switch(this);
         sw.setChecked(checked);
-        sw.setOnCheckedChangeListener((b, isChecked) -> { setter.accept(isChecked); config.save(this); });
+        sw.setOnCheckedChangeListener((b, isChecked) -> { setter.set(isChecked); config.save(this); });
         row.addView(sw);
         container.addView(row);
     }

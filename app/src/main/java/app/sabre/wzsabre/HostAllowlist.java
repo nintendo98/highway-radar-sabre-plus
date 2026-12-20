@@ -275,7 +275,7 @@ public final class HostAllowlist {
     }
 
     private static boolean showing(Context c, String pkg) {
-        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false;
         int id = notificationId(pkg);
         for (android.service.notification.StatusBarNotification n : nm.getActiveNotifications()) {
@@ -289,12 +289,25 @@ public final class HostAllowlist {
     }
 
     private static void cancel(Context c, String pkg) {
-        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) nm.cancel(notificationId(pkg));
     }
 
+    private static int pendingIntentFlags() {
+        return PendingIntent.FLAG_UPDATE_CURRENT
+                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Notification.Action buildAction(String title, PendingIntent intent) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            return new Notification.Action.Builder((android.graphics.drawable.Icon) null, title, intent).build();
+        }
+        return new Notification.Action.Builder(0, title, intent).build();
+    }
+
     private static void notifyRequest(Context c, String pkg, String name) {
-        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID,
@@ -303,7 +316,7 @@ public final class HostAllowlist {
         int id = notificationId(pkg);
         PendingIntent open = PendingIntent.getActivity(c, id,
                 new Intent(c, MainActivity.class),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                pendingIntentFlags());
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(c, CHANNEL_ID)
                 : new Notification.Builder(c);
@@ -314,8 +327,8 @@ public final class HostAllowlist {
          .setContentText(pkg + " asks for alerts")
          .setAutoCancel(true)
          .setContentIntent(open)
-         .addAction(new Notification.Action.Builder(null, "Allow", answer(c, pkg, true, id)).build())
-         .addAction(new Notification.Action.Builder(null, "Don't allow", answer(c, pkg, false, id)).build());
+         .addAction(buildAction("Allow", answer(c, pkg, true, id)))
+         .addAction(buildAction("Don't allow", answer(c, pkg, false, id)));
         try {
             nm.notify(id, b.build());
         } catch (SecurityException e) {
@@ -328,6 +341,6 @@ public final class HostAllowlist {
                 .setAction(allow ? ACTION_ALLOW : ACTION_DENY)
                 .putExtra(EXTRA_PACKAGE, pkg);
         return PendingIntent.getBroadcast(c, id * 2 + (allow ? 1 : 0), i,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                pendingIntentFlags());
     }
 }

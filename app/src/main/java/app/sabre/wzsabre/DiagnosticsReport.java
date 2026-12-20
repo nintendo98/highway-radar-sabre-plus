@@ -1,6 +1,5 @@
 package app.sabre.wzsabre;
 
-import android.app.NotificationManager;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -63,7 +62,7 @@ public final class DiagnosticsReport {
         long up = App.PROCESS_START_MS > 0 ? System.currentTimeMillis() - App.PROCESS_START_MS : -1;
         sb.append("App process uptime: ").append(up < 0 ? "unknown" : fmtDur(up)).append('\n');
         sb.append("Notifications enabled: ").append(bool(notificationsEnabled(ctx))).append('\n');
-        sb.append("Battery-optimization exempt: ").append(bool(batteryExempt(ctx))).append('\n');
+        sb.append("Battery-optimization exempt: ").append(batteryExemptStatus(ctx)).append('\n');
 
         sb.append("\n[Device]\n");
         sb.append("Android ").append(Build.VERSION.RELEASE)
@@ -196,16 +195,18 @@ public final class DiagnosticsReport {
 
     private static boolean notificationsEnabled(Context ctx) {
         try {
-            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-            return nm != null && nm.areNotificationsEnabled();
+            return androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled();
         } catch (Exception e) { return false; }
     }
 
-    private static boolean batteryExempt(Context ctx) {
+    private static String batteryExemptStatus(Context ctx) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return "n/a (API < 23)";
+        }
         try {
-            PowerManager pm = ctx.getSystemService(PowerManager.class);
-            return pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
-        } catch (Exception e) { return false; }
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            return bool(pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName()));
+        } catch (Exception e) { return "no"; }
     }
 
     private static String bool(boolean b)  { return b ? "yes" : "no"; }

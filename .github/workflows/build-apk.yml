@@ -1,0 +1,62 @@
+name: Build API 21 Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build and verify API 21 debug APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Build signed debug APK
+        run: ./gradlew test lintDebug assembleDebug --no-daemon
+
+      - name: Verify APK package name, minSdk, and v1 signature
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          BUILD_TOOLS="$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)"
+          BADGING="$("${BUILD_TOOLS}/aapt2" dump badging "$APK")"
+          echo "$BADGING" | head -n 10
+          echo "$BADGING" | grep -q "package: name='app.sabre.wzsabre'"
+          echo "$BADGING" | grep -q "sdkVersion:'21'"
+          VERIFY="$("${BUILD_TOOLS}/apksigner" verify --verbose "$APK")"
+          echo "$VERIFY"
+          echo "$VERIFY" | grep -q "Verified using v1 scheme (JAR signing): true"
+
+      - name: Upload signed debug APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sabre-plus-api21-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api21-lint-report
+          path: app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore

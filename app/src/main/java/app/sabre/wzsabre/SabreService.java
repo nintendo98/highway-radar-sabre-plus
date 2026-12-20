@@ -180,7 +180,7 @@ public class SabreService extends Service {
     }
 
     private void postUpdateNotification(UpdateChecker.Result r) {
-        NotificationManager nm = getSystemService(NotificationManager.class);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel ch = new NotificationChannel(UPDATE_CHANNEL_ID,
@@ -189,9 +189,11 @@ public class SabreService extends Service {
             ch.enableVibration(false);
             nm.createNotificationChannel(ch);
         }
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT
+                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent pi = PendingIntent.getActivity(this, 0,
                 new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(r.htmlUrl)),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                piFlags);
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, UPDATE_CHANNEL_ID)
                 : new Notification.Builder(this);
@@ -249,7 +251,11 @@ public class SabreService extends Service {
         Log.w(TAG, "FGS onTimeout, stopping cleanly");
         RUNNING = false;
         lifecycleHandler.removeCallbacks(stopRunnable);
-        stopForeground(STOP_FOREGROUND_REMOVE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        } else {
+            stopForeground(true);
+        }
         stopSelf();
     }
 
@@ -537,7 +543,7 @@ public class SabreService extends Service {
                     CHANNEL_ID, "SABRE Plus", NotificationManager.IMPORTANCE_LOW);
             ch.enableVibration(false);
             ch.setSound(null, null);
-            NotificationManager nm = getSystemService(NotificationManager.class);
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm != null) nm.createNotificationChannel(ch);
         }
     }

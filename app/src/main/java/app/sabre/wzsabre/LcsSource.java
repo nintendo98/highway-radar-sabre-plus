@@ -110,9 +110,9 @@ public class LcsSource {
         }
     }
 
-    private final Map<Integer, CacheEntry> cache = new ConcurrentHashMap<>();
-    private final Map<Integer, AtomicBoolean> refreshing = new ConcurrentHashMap<>();
-    private final Map<Integer, ConditionalGet> validators = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, AtomicBoolean> refreshing = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, ConditionalGet> validators = new ConcurrentHashMap<>();
     private final ExecutorService refreshExec = Executors.newSingleThreadExecutor();
 
     /**
@@ -146,8 +146,26 @@ public class LcsSource {
         refreshExec.shutdownNow();
     }
 
+    /** API 21-safe equivalent of Map.computeIfAbsent for AtomicBoolean flags. */
+    static AtomicBoolean getOrCreateFlag(ConcurrentHashMap<Integer, AtomicBoolean> map, int key) {
+        AtomicBoolean existing = map.get(key);
+        if (existing != null) return existing;
+        AtomicBoolean created = new AtomicBoolean(false);
+        AtomicBoolean raced = map.putIfAbsent(key, created);
+        return raced != null ? raced : created;
+    }
+
+    /** API 21-safe equivalent of Map.computeIfAbsent for ConditionalGet validators. */
+    static ConditionalGet getOrCreateValidator(ConcurrentHashMap<Integer, ConditionalGet> map, int key) {
+        ConditionalGet existing = map.get(key);
+        if (existing != null) return existing;
+        ConditionalGet created = new ConditionalGet();
+        ConditionalGet raced = map.putIfAbsent(key, created);
+        return raced != null ? raced : created;
+    }
+
     private void scheduleRefresh(final int district) {
-        AtomicBoolean flag = refreshing.computeIfAbsent(district, d -> new AtomicBoolean(false));
+        AtomicBoolean flag = getOrCreateFlag(refreshing, district);
         if (!flag.compareAndSet(false, true)) return;
         refreshExec.submit(() -> {
             try {
@@ -190,7 +208,7 @@ public class LcsSource {
         conn.setConnectTimeout(TIMEOUT_MS);
         conn.setReadTimeout(TIMEOUT_MS);
         conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14)");
-        ConditionalGet cg = validators.computeIfAbsent(district, d -> new ConditionalGet());
+        ConditionalGet cg = getOrCreateValidator(validators, district);
         for (Map.Entry<String, String> h
                 : cg.requestHeaders(cache.get(district) != null).entrySet()) {
             conn.setRequestProperty(h.getKey(), h.getValue());

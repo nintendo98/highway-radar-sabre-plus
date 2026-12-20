@@ -68,9 +68,9 @@ public class WinterSource {
         }
     }
 
-    private final Map<Integer, CacheEntry> cache = new ConcurrentHashMap<>();
-    private final Map<Integer, AtomicBoolean> refreshing = new ConcurrentHashMap<>();
-    private final Map<Integer, ConditionalGet> validators = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, AtomicBoolean> refreshing = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, ConditionalGet> validators = new ConcurrentHashMap<>();
     private final ExecutorService refreshExec = Executors.newSingleThreadExecutor();
 
     /** Active chain controls within the radius, served from the district caches. */
@@ -98,7 +98,7 @@ public class WinterSource {
     public void shutdown() { refreshExec.shutdownNow(); }
 
     private void scheduleRefresh(final int district) {
-        AtomicBoolean flag = refreshing.computeIfAbsent(district, d -> new AtomicBoolean(false));
+        AtomicBoolean flag = LcsSource.getOrCreateFlag(refreshing, district);
         if (!flag.compareAndSet(false, true)) return;
         refreshExec.submit(() -> {
             try {
@@ -139,7 +139,7 @@ public class WinterSource {
         conn.setConnectTimeout(TIMEOUT_MS);
         conn.setReadTimeout(TIMEOUT_MS);
         conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14)");
-        ConditionalGet cg = validators.computeIfAbsent(district, d -> new ConditionalGet());
+        ConditionalGet cg = LcsSource.getOrCreateValidator(validators, district);
         for (Map.Entry<String, String> h
                 : cg.requestHeaders(cache.get(district) != null).entrySet()) {
             conn.setRequestProperty(h.getKey(), h.getValue());
