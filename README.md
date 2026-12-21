@@ -1,4 +1,4 @@
-# SABRE Plus for Highway Radar
+# SABRE Plus for Highway Radar - nintendo98's adaptation allowing for minimum SDK 21 (Android 5.0)
 
 <img align="right" width="104" src="docs/screenshots/app-icon.png" alt="App icon">
 
@@ -27,7 +27,7 @@ An open-source **Highway Radar SABRE plugin** for California, and a drop-in **wz
 
 ## Requirements
 
-- Android **7.0+** (API 24)
+- Android **5.0+** (API 24)
 - [Highway Radar](https://play.google.com/store/apps/details?id=com.highwayradar.app) installed
 - Sideloading enabled on your device
 
