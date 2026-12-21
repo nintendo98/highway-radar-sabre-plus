@@ -27,7 +27,7 @@ An open-source **Highway Radar SABRE plugin** for California, and a drop-in **wz
 
 ## Requirements
 
-- Android **5.0+** (API 24)
+- Android **5.0+** (API 21)
 - [Highway Radar](https://play.google.com/store/apps/details?id=com.highwayradar.app) installed
 - Sideloading enabled on your device
 
