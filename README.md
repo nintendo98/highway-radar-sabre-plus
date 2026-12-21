@@ -2,13 +2,10 @@
 
 <img align="right" width="104" src="docs/screenshots/app-icon.png" alt="App icon">
 
-[![CI](https://github.com/nicglazkov/highway-radar-sabre-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/nicglazkov/highway-radar-sabre-plus/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/nicglazkov/highway-radar-sabre-plus?sort=semver)](https://github.com/nicglazkov/highway-radar-sabre-plus/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/nicglazkov/highway-radar-sabre-plus/total)](https://github.com/nicglazkov/highway-radar-sabre-plus/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
 
-**Website: [nicglazkov.github.io/highway-radar-sabre-plus](https://nicglazkov.github.io/highway-radar-sabre-plus/)**
+**Website of the original repository creator, all credits go to them!!: [nicglazkov.github.io/highway-radar-sabre-plus](https://nicglazkov.github.io/highway-radar-sabre-plus/)**
 
 An open-source **Highway Radar SABRE plugin** for California, and a drop-in **wzsabre** replacement: it brings live CHP incidents, Waze crowdsourced alerts, Caltrans lane closures, active wildfires, and winter chain controls to [Highway Radar](https://www.highwayradar.com/) via the SABRE plugin protocol.
 
